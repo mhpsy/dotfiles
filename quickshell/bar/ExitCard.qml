@@ -32,11 +32,18 @@ Item {
             onStreamFinished: card.uptimeText = upOut.text.trim()
         }
     }
-    onVisibleChanged: if (visible) uptimeProc.running = true
-    Component.onCompleted: uptimeProc.running = true
+    // Refresh uptime each time the exit popup opens. Keying off card.visible
+    // is unreliable — the blob fade keeps `visible` true across quick reopens.
+    Connections {
+        target: PopupState
+        function onExitOpenChanged() {
+            if (PopupState.exitOpen && !uptimeProc.running) uptimeProc.running = true
+        }
+    }
 
     Process { id: actionProc }
     function run(cmd) {
+        if (actionProc.running) return
         actionProc.command = ["bash", "-c", cmd]
         actionProc.running = true
     }
@@ -89,7 +96,7 @@ Item {
                 id: noticeText
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
                           leftMargin: 9; rightMargin: 9 }
-                text:           "\uf071  内核已更新 · 运行 " + RebootData.runningKernel
+                text:           "⚠  内核已更新 · 运行 " + RebootData.runningKernel
                                 + " · 已装 " + RebootData.installedKernel + " · 建议重启"
                 color:          Theme.error
                 font.family:    Theme.uiFont
