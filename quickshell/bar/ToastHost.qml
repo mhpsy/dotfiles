@@ -32,7 +32,10 @@ WlrLayershell {
         width:   320
         spacing: 8
 
-        // New toast: slide in from the right + fade in.
+        // New toast: slide in from the right + fade in. The x:36 start sits
+        // partly past the surface's right edge (implicitWidth 360, Column 320,
+        // right-anchored) — the surface boundary clips it, giving a clean
+        // slide-in-from-edge. Keep x's start below (360 - 320).
         add: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240 }
@@ -43,9 +46,10 @@ WlrLayershell {
             }
         }
         // A toast above was removed: the rest slide up into place.
+        // Column only ever changes a child's y; x stays 0.
         move: Transition {
             NumberAnimation {
-                properties: "x,y"; duration: 280
+                properties: "y"; duration: 280
                 easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1]
             }
         }
