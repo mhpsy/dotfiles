@@ -93,8 +93,8 @@ Item {
             model:          NotificationData.list
             spacing:        4
             boundsBehavior: Flickable.StopAtBounds
-            // Only grab wheel/drag when there is something to scroll.
-            interactive:    contentHeight > height
+            // Only grab wheel/drag when the list actually overflows.
+            interactive:    contentHeight > card.maxListHeight
 
             ScrollBar.vertical: ScrollBar {
                 policy: listView.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
