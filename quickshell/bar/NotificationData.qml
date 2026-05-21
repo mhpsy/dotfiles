@@ -40,11 +40,33 @@ Singleton {
 
     function toggleDnd() { root.dnd = !root.dnd }
 
+    // True if the notification carries a "default" action — i.e. clicking it
+    // does something. Consumers use this to decide on a pointing-hand cursor.
+    function hasDefault(notif) {
+        if (!notif || !notif.actions) return false
+        for (let i = 0; i < notif.actions.length; i++)
+            if (notif.actions[i].identifier === "default") return true
+        return false
+    }
+
+    // Invoke the notification's default action, then dismiss it. No-op (and no
+    // dismiss) when the notification has no default action.
+    function activate(notif) {
+        if (!notif || !notif.actions) return
+        for (let i = 0; i < notif.actions.length; i++) {
+            if (notif.actions[i].identifier === "default") {
+                notif.actions[i].invoke()
+                notif.dismiss()
+                return
+            }
+        }
+    }
+
     NotificationServer {
         id: server
         bodySupported:    true
         imageSupported:   true
-        actionsSupported: false   // v1: no action buttons
+        actionsSupported: true    // clicking a notification invokes its default action
         keepOnReload:     false   // v1: no persistence
 
         onNotification: function (notif) {
