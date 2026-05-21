@@ -74,6 +74,30 @@ Singleton {
         }
     }
 
+    // Resolve a usable Image source for a notification's icon, or "" if none.
+    //
+    // Quickshell hands named icons back as `image://icon/NAME` URLs in
+    // `notif.image`. Feeding those straight to an Image hits Quickshell's icon
+    // provider, which renders a magenta/black placeholder (status Ready, not
+    // Error) when NAME is missing. So named icons are routed through
+    // iconPath(name, true) instead, which validates and returns "" on a miss
+    // — letting consumers fall back to the letter block. Inline-image URLs and
+    // file paths are used as-is.
+    function iconOf(notif) {
+        if (!notif) return ""
+        const img = notif.image || ""
+        if (img !== "") {
+            const prefix = "image://icon/"
+            if (img.indexOf(prefix) === 0)
+                return Quickshell.iconPath(img.substring(prefix.length), true)
+            return img
+        }
+        const ai = notif.appIcon || ""
+        if (ai === "") return ""
+        if (ai.indexOf("/") === 0 || ai.indexOf("file:") === 0) return ai
+        return Quickshell.iconPath(ai, true)
+    }
+
     NotificationServer {
         id: server
         bodySupported:    true

@@ -96,23 +96,20 @@ Item {
             }
             spacing: 9
 
-            // app icon: notification image > themed app icon > first-letter block
+            // app icon: resolved icon source > first-letter block.
+            // The letter block also shows if the icon source fails to render.
             Item {
                 Layout.preferredWidth:  30
                 Layout.preferredHeight: 30
                 Layout.alignment:       Qt.AlignTop
 
-                readonly property string img: toast.notif.image || ""
-                readonly property string ipath:
-                    toast.notif.appIcon
-                        ? Quickshell.iconPath(toast.notif.appIcon, true)
-                        : ""
+                readonly property string iconSrc: NotificationData.iconOf(toast.notif)
 
                 Rectangle {
                     anchors.fill: parent
                     radius:  8
                     color:   Theme.primaryContainer
-                    visible: parent.img === "" && parent.ipath === ""
+                    visible: parent.iconSrc === "" || iconImg.status === Image.Error
                     Text {
                         anchors.centerIn: parent
                         text:  (toast.notif.appName || "?").charAt(0).toUpperCase()
@@ -123,9 +120,10 @@ Item {
                     }
                 }
                 Image {
+                    id: iconImg
                     anchors.fill: parent
-                    source:   parent.img !== "" ? parent.img : parent.ipath
-                    visible:  (parent.img !== "" || parent.ipath !== "") && status !== Image.Error
+                    source:   parent.iconSrc
+                    visible:  parent.iconSrc !== "" && status !== Image.Error
                     fillMode: Image.PreserveAspectFit
                     sourceSize.width:  30
                     sourceSize.height: 30

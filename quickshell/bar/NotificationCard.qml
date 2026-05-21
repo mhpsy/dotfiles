@@ -124,23 +124,20 @@ Item {
                     anchors { left: parent.left; right: parent.right; top: parent.top }
                     spacing: 8
 
-                    // app icon: notification image > themed app icon > first-letter block
+                    // app icon: resolved icon source > first-letter block.
+                    // The letter block also shows if the icon fails to render.
                     Item {
                         Layout.preferredWidth:  18
                         Layout.preferredHeight: 18
                         Layout.alignment:       Qt.AlignTop
 
-                        readonly property string img: rowItem.modelData.notif.image || ""
-                        readonly property string ipath:
-                            rowItem.modelData.notif.appIcon
-                                ? Quickshell.iconPath(rowItem.modelData.notif.appIcon, true)
-                                : ""
+                        readonly property string iconSrc: NotificationData.iconOf(rowItem.modelData.notif)
 
                         Rectangle {
                             anchors.fill: parent
                             radius:  5
                             color:   Theme.primaryContainer
-                            visible: parent.img === "" && parent.ipath === ""
+                            visible: parent.iconSrc === "" || rowIconImg.status === Image.Error
                             Text {
                                 anchors.centerIn: parent
                                 text:  (rowItem.modelData.notif.appName || "?").charAt(0).toUpperCase()
@@ -151,9 +148,10 @@ Item {
                             }
                         }
                         Image {
+                            id: rowIconImg
                             anchors.fill: parent
-                            source:   parent.img !== "" ? parent.img : parent.ipath
-                            visible:  (parent.img !== "" || parent.ipath !== "") && status !== Image.Error
+                            source:   parent.iconSrc
+                            visible:  parent.iconSrc !== "" && status !== Image.Error
                             fillMode: Image.PreserveAspectFit
                             sourceSize.width:  18
                             sourceSize.height: 18
