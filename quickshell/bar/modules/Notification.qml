@@ -24,7 +24,7 @@ Rectangle {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 6
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text:           root.dnd ? "\uf1f6" : "\uf0f3"   // bell-slash / bell
