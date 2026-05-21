@@ -180,7 +180,10 @@ ShellRoot {
             // same regardless of which pill it's anchored to.
             Rectangle {
                 anchors.fill: parent
-                color:   Theme.surface
+                // ~85% opaque — lets a bit of wallpaper bleed through while
+                // keeping dense popup text legible. alpha set on the color
+                // (not the Rectangle) so child cards stay 100% opaque.
+                color:   Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.85)
                 topLeftRadius:     0
                 topRightRadius:    0
                 bottomLeftRadius:  popupSurface.bottomR
