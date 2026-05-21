@@ -1,47 +1,25 @@
 import QtQuick
-import Quickshell.Io
 import ".."
 
-// swaync indicator — bell icon (or bell-slash for DND), notification count
-// when > 0. Left-click toggles the swaync panel; right-click toggles DND.
+// Notification pill — bell icon (bell-slash when DND), notification count
+// when > 0. Always visible. Reads from NotificationData (quickshell-native
+// notification daemon — swaync replacement).
+//
+//   * Hover  → NotificationCard popup (same morphing-blob mechanism as
+//     every other pill).
+//   * Left-click  → no action.
+//   * Right-click → toggle DND (forward-prep for a future toast feature).
 Rectangle {
     id: root
-    property bool dnd: false
-    property int  count: 0
+    readonly property bool active: PopupState.notificationOpen
+    readonly property bool dnd:    NotificationData.dnd
+    readonly property int  count:  NotificationData.count
 
     radius:  Theme.radius
-    color:   Theme.surfaceContainerHigh
+    color:   active ? Theme.primary : Theme.surfaceContainerHigh
     implicitWidth:  row.implicitWidth + 2 * Theme.pad
     implicitHeight: Theme.pillHeight
-
-    function refresh() { if (!queryProc.running) queryProc.running = true }
-
-    Process {
-        id: queryProc
-        // "<dnd> <count>" on a single line.
-        command: ["bash", "-c",
-            "d=$(swaync-client --get-dnd 2>/dev/null); "
-            + "c=$(swaync-client --count 2>/dev/null); "
-            + "echo \"${d:-false} ${c:-0}\""]
-        stdout: StdioCollector {
-            id: out
-            waitForEnd: true
-            onStreamFinished: {
-                const parts = out.text.trim().split(/\s+/)
-                root.dnd = parts[0] === "true"
-                root.count = parseInt(parts[1]) || 0
-            }
-        }
-    }
-
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.refresh()
-    }
-    Component.onCompleted: root.refresh()
+    Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutQuad } }
 
     Row {
         id: row
@@ -49,35 +27,36 @@ Rectangle {
         spacing: 4
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.dnd ? "" : ""        // bell-slash / bell
+            text:           root.dnd ? "\uf1f6" : "\uf0f3"   // bell-slash / bell
             font.family:    Theme.glyphFont
             font.styleName: Theme.glyphStyle
             font.pixelSize: Theme.glyphSize
-            color:          root.dnd ? Theme.error : Theme.fgSurfaceVariant
+            color:          root.dnd    ? Theme.error
+                          : root.active ? Theme.fgPrimaryContainer
+                          :               Theme.fgSurfaceVariant
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible:        root.count > 0
             text:           root.count.toString()
             font.family:    Theme.uiFont
-            font.pixelSize: Theme.glyphSize
-            color:          Theme.fgSurface
+            font.pixelSize: Theme.textSize
+            color:          root.active ? Theme.fgPrimaryContainer : Theme.fgSurface
         }
     }
-
-    Process { id: actionProc }
 
     MouseArea {
-        anchors.fill: parent
-        cursorShape:  Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: (e) => {
-            actionProc.command = ["bash", "-c",
-                e.button === Qt.RightButton
-                    ? "swaync-client -d"   // toggle DND
-                    : "swaync-client -t"]  // toggle panel
-            actionProc.running = true
-            root.refresh()
-        }
+        anchors.fill:    parent
+        hoverEnabled:    true
+        cursorShape:     Qt.PointingHandCursor
+        acceptedButtons: Qt.RightButton          // left-click: no action
+        onEntered:       PopupState.openNotification()
+        onExited:        PopupState.closeNotification()
+        onClicked:       NotificationData.toggleDnd()
     }
+
+    function reportAnchor() { PopupState.notificationAnchorX = mapToItem(null, width / 2, 0).x }
+    onXChanged:            reportAnchor()
+    onWidthChanged:        reportAnchor()
+    Component.onCompleted: reportAnchor()
 }
