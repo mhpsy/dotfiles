@@ -118,9 +118,10 @@ Item {
                         }
                     }
                     Image {
+                        id: iconImg
                         anchors.fill: parent
                         source:   parent.img !== "" ? parent.img : parent.ipath
-                        visible:  parent.img !== "" || parent.ipath !== ""
+                        visible:  (parent.img !== "" || parent.ipath !== "") && status !== Image.Error
                         fillMode: Image.PreserveAspectFit
                         sourceSize.width:  18
                         sourceSize.height: 18
@@ -166,6 +167,7 @@ Item {
                     Layout.alignment: Qt.AlignTop
                     text:           "✕"
                     color:          xMA.containsMouse ? Theme.error : Theme.outline
+                    font.family:    Theme.uiFont
                     font.pixelSize: 10
                     MouseArea {
                         id: xMA
