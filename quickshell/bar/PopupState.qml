@@ -37,6 +37,8 @@ Singleton {
     property real clockAnchorX:       0
     property real dateAnchorX:        0
     property real notificationAnchorX: 0
+    property real exitAnchorX:         0
+    property real windowAnchorX:       0
     property real weatherCardW:       0
     property real wordCardW:          0
     property real audioCardW:         0
@@ -50,6 +52,8 @@ Singleton {
     property real clockCardW:         0
     property real dateCardW:          0
     property real notificationCardW:   0
+    property real exitCardW:           0
+    property real windowCardW:         0
     property real weatherCardH:       0
     property real wordCardH:          0
     property real audioCardH:         0
@@ -63,6 +67,8 @@ Singleton {
     property real clockCardH:         0
     property real dateCardH:          0
     property real notificationCardH:   0
+    property real exitCardH:           0
+    property real windowCardH:         0
 
     // Identifier of the workspace being previewed (e.g. "1", "special:chat").
     // Read by WorkspacePreviewCard to pick which windows to show.
@@ -102,6 +108,8 @@ Singleton {
     readonly property bool clockOpen:      currentPopup === "clock"
     readonly property bool dateOpen:       currentPopup === "date"
     readonly property bool notificationOpen: currentPopup === "notification"
+    readonly property bool exitOpen:   currentPopup === "exit"
+    readonly property bool windowOpen: currentPopup === "window"
 
     Timer {
         id: closeTimer
@@ -135,6 +143,8 @@ Singleton {
     function openClock() { _open("clock", () => root.clockAnchorX, () => root.clockCardW, () => root.clockCardH) }
     function openDate()  { _open("date",  () => root.dateAnchorX,  () => root.dateCardW,  () => root.dateCardH)  }
     function openNotification() { _open("notification", () => root.notificationAnchorX, () => root.notificationCardW, () => root.notificationCardH) }
+    function openExit()   { _open("exit",   () => root.exitAnchorX,   () => root.exitCardW,   () => root.exitCardH)   }
+    function openWindow() { _open("window", () => root.windowAnchorX, () => root.windowCardW, () => root.windowCardH) }
 
     // Cancel the pending close — used by the blob's hover overlay so the
     // popup stays visible while the pointer is over its card.
@@ -155,4 +165,6 @@ Singleton {
     function closeClock()      { close() }
     function closeDate()       { close() }
     function closeNotification() { close() }
+    function closeExit()   { close() }
+    function closeWindow() { close() }
 }
