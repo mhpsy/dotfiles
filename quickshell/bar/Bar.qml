@@ -68,7 +68,6 @@ Item {
         spacing: Theme.gap
 
         Updates {}
-        Reboot {}
         Caffeine {}
         Brightness {}
         Audio {}
