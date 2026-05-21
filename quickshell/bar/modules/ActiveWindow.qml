@@ -13,7 +13,9 @@ import ".."
 // elide=Right to truncate long titles cleanly.
 Rectangle {
     id: root
-    color: "transparent"
+    color:  PopupState.windowOpen ? Theme.surfaceContainerHigh : "transparent"
+    radius: Theme.radius
+    Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutQuad } }
 
     readonly property var tl: ToplevelManager.activeToplevel
     readonly property string titleText: tl ? (tl.title || tl.appId || "") : ""
@@ -34,4 +36,18 @@ Rectangle {
         font.family:         Theme.uiFont
         font.pixelSize:      Theme.textSize
     }
+
+    MouseArea {
+        anchors.fill:    parent
+        hoverEnabled:    true
+        cursorShape:     Qt.PointingHandCursor
+        acceptedButtons: Qt.NoButton
+        onEntered:       PopupState.openWindow()
+        onExited:        PopupState.closeWindow()
+    }
+
+    function reportAnchor() { PopupState.windowAnchorX = mapToItem(null, width / 2, 0).x }
+    onXChanged:            reportAnchor()
+    onWidthChanged:        reportAnchor()
+    Component.onCompleted: reportAnchor()
 }
