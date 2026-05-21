@@ -206,7 +206,7 @@ monitor = , preferred, auto, 1
 | 服务 | 说明 |
 |------|------|
 | polkit-gnome | 权限认证代理 |
-| swaync | 通知守护进程 |
+| quickshell | 通知守护进程 / 状态栏 |
 | swww-daemon | 壁纸守护进程 |
 | hypridle | 空闲管理 |
 | wl-paste + cliphist | 剪贴板历史 |
