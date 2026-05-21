@@ -52,6 +52,10 @@ ShellRoot {
         value:    PopupState.wordOpen
     }
 
+    // Anchor the notification daemon so it's alive whenever the shell runs,
+    // independent of whether the Notification pill is visible.
+    readonly property var _notifAnchor: NotificationData
+
     // ---- bar surface (TOP) ----
     WlrLayershell {
         id: bar
