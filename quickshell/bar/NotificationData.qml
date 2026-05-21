@@ -15,8 +15,8 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    // Forward-prep for a future toast feature; toggled by the pill's right-click.
-    // Has no functional effect yet (nothing to suppress without toasts).
+    // Toggled by the pill's right-click. When true, new notifications are
+    // stored silently — no toast banner is shown (see onNotification).
     property bool dnd: false
 
     // [{ notif: Notification, time: <ms epoch> }, ...] — insertion order.
