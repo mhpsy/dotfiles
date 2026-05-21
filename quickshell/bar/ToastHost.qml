@@ -1,0 +1,65 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "."
+
+// Toast surface — a fixed-size overlay layer anchored top-right, just below
+// the bar. New notifications (when DND is off) appear here as stacked
+// banners. The surface size is FIXED — never bind it to content; animating a
+// wlroots layer surface causes per-frame reconfigure jitter. `mask` follows
+// the toast stack, so empty area stays click-through.
+WlrLayershell {
+    id: toastSurface
+    namespace:     "qs-bar-toast"
+    layer:         WlrLayer.Overlay
+    exclusionMode: ExclusionMode.Ignore
+    keyboardFocus: WlrKeyboardFocus.None
+    color:         "transparent"
+
+    anchors { top: true; right: true }
+    margins.top:   Theme.barHeight + Theme.barTopMargin + 6
+    margins.right: 12
+    // Fixed constants. Width = toast (320) + slack for the slide-in overshoot.
+    // Height = room for 4 stacked toasts. Never content-bound.
+    implicitWidth:  360
+    implicitHeight: 560
+
+    mask: Region { item: stack }
+
+    Column {
+        id: stack
+        anchors { top: parent.top; right: parent.right }
+        width:   320
+        spacing: 8
+
+        // New toast: slide in from the right + fade in.
+        add: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240 }
+                NumberAnimation {
+                    property: "x"; from: 36; to: 0; duration: 320
+                    easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1]
+                }
+            }
+        }
+        // A toast above was removed: the rest slide up into place.
+        move: Transition {
+            NumberAnimation {
+                properties: "x,y"; duration: 280
+                easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1]
+            }
+        }
+        // Leaving toast: slide out to the right + fade out.
+        remove: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; to: 0; duration: 200 }
+                NumberAnimation { property: "x"; to: 56; duration: 240 }
+            }
+        }
+
+        Repeater {
+            model:    NotificationData.toasts
+            delegate: ToastItem {}
+        }
+    }
+}
