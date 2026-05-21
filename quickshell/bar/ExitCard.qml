@@ -23,13 +23,19 @@ Item {
 
     // uptime text, refreshed each time the card is shown.
     property string uptimeText: ""
+    property string hostnameText: ""
     Process {
         id: uptimeProc
-        command: ["bash", "-c", "uptime -p | sed 's/^up //'"]
+        // line 1: uptime (leading "up " stripped); line 2: hostname
+        command: ["bash", "-c", "uptime -p | sed 's/^up //'; hostname"]
         stdout: StdioCollector {
             id: upOut
             waitForEnd: true
-            onStreamFinished: card.uptimeText = upOut.text.trim()
+            onStreamFinished: {
+                const parts = upOut.text.trim().split("\n")
+                card.uptimeText   = parts[0] ? parts[0].trim() : ""
+                card.hostnameText = parts.length > 1 ? parts[1].trim() : ""
+            }
         }
     }
     // Refresh uptime each time the exit popup opens. Keying off card.visible
@@ -37,7 +43,13 @@ Item {
     Connections {
         target: PopupState
         function onExitOpenChanged() {
-            if (PopupState.exitOpen && !uptimeProc.running) uptimeProc.running = true
+            if (PopupState.exitOpen) {
+                if (!uptimeProc.running) uptimeProc.running = true
+            } else {
+                // reset any half-armed confirm when the menu closes
+                card.pendingConfirm = ""
+                confirmTimer.stop()
+            }
         }
     }
 
@@ -78,6 +90,7 @@ Item {
         Text {
             Layout.fillWidth: true
             text:           "已开机 " + (card.uptimeText || "…")
+                            + (card.hostnameText ? " · " + card.hostnameText : "")
                             + " · " + (RebootData.runningKernel || "")
             color:          Theme.fgSurfaceVariant
             font.family:    Theme.uiFont
