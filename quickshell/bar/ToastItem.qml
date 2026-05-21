@@ -27,6 +27,9 @@ Item {
         property: "progress"
         from: 1; to: 0
         duration: 5000
+        // removeToast() drops this entry from NotificationData.toasts, which
+        // destroys this delegate — safe: Qt keeps the signal sender alive
+        // through the finished() dispatch.
         onFinished: NotificationData.removeToast(toast.notif)
     }
     Component.onCompleted: if (!toast.critical) countdown.start()
@@ -35,11 +38,20 @@ Item {
     // HoverHandler reports hover regardless of child MouseAreas.
     HoverHandler {
         id: hover
-        onHoveredChanged: hover.hovered ? countdown.pause() : countdown.resume()
+        // pause()/resume() on a never-started animation (critical toasts never
+        // start the countdown) is a documented no-op, but gate it explicitly
+        // so the intent is clear.
+        onHoveredChanged: {
+            if (!toast.critical)
+                hover.hovered ? countdown.pause() : countdown.resume()
+        }
     }
 
     Rectangle {
         id: bg
+        // toast has no explicit width/height (it's a Column delegate sized by
+        // implicit*), so bg drives the size: width tracks toast.width, height
+        // falls out of implicitHeight below.
         width:  toast.width
         radius: 13
         // Near-opaque — toasts can land over bright windows; keep text crisp.
