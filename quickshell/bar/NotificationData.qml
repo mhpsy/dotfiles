@@ -51,15 +51,11 @@ Singleton {
             // Keep the object alive after the sending app is done with it.
             notif.tracked = true
 
-            const existing = root.entries.find((e) => e.notif === notif)
-            if (existing) {
-                // Same object re-fired (replaces_id) — just refresh its time.
-                existing.time = Date.now()
-                root.entries = root.entries.slice()
-            } else {
-                notif.closed.connect(function () { root._remove(notif) })
-                root.entries = root.entries.concat([{ notif: notif, time: Date.now() }])
-            }
+            // Replacements (replaces_id) mutate the existing Notification
+            // object's properties in place — Quickshell does NOT re-emit
+            // onNotification for them — so we only handle new notifications.
+            notif.closed.connect(function () { root._remove(notif) })
+            root.entries = root.entries.concat([{ notif: notif, time: Date.now() }])
         }
     }
 }
