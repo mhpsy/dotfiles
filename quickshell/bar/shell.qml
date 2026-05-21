@@ -52,9 +52,14 @@ ShellRoot {
         value:    PopupState.wordOpen
     }
 
-    // ---- bar surface (TOP) ----
+    // ---- bar surface (TOP) — one instance per connected screen ----
+    Variants {
+        model: Quickshell.screens
+
     WlrLayershell {
         id: bar
+        required property var modelData
+        screen: modelData
         namespace:     "qs-bar"
         layer:         WlrLayer.Top
         exclusionMode: ExclusionMode.Normal
@@ -73,12 +78,23 @@ ShellRoot {
         margins.top:    Theme.barTopMargin
         implicitHeight: Theme.barHeight
 
-        Bar { anchors.fill: parent }
+        Bar {
+            anchors.fill: parent
+            barScreen:    bar.screen ? bar.screen.name : ""
+        }
+    }
     }
 
-    // ---- single morphing popup surface (also TOP-anchored, below bar) ----
+    // ---- morphing popup surface — one per screen; only the surface whose
+    //      screen matches PopupState.popupScreenName ever opens its blob ----
+    Variants {
+        model: Quickshell.screens
+
     WlrLayershell {
         id: popupSurface
+        required property var modelData
+        screen: modelData
+        readonly property string screenName: screen ? screen.name : ""
         namespace:     "qs-bar-popup"
         layer:         WlrLayer.Overlay
         exclusionMode: ExclusionMode.Ignore
@@ -137,7 +153,9 @@ ShellRoot {
 
             property real openness: 0
 
-            state: PopupState.currentPopup === "" ? "closed" : "open"
+            state: (PopupState.currentPopup !== ""
+                    && PopupState.popupScreenName === popupSurface.screenName)
+                   ? "open" : "closed"
             states: [
                 State { name: "open";   PropertyChanges { blob.openness: 1 } },
                 State { name: "closed"; PropertyChanges { blob.openness: 0 } }
@@ -348,5 +366,6 @@ ShellRoot {
                 onExited:  PopupState.close()
             }
         }
+    }
     }
 }

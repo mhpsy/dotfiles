@@ -23,6 +23,13 @@ Singleton {
 
     property string currentPopup: ""
 
+    // Name of the screen whose bar the popup belongs to. Set by Bar.qml's
+    // HoverHandler whenever the pointer enters a bar — since every pill open
+    // is preceded by a hover over that bar, this always reflects the screen
+    // the user is interacting with. Each per-screen popup surface shows its
+    // blob only when this matches its own screen.
+    property string popupScreenName: ""
+
     // --- per-popup sources (pills + cards write into these) ----------------
     property real weatherAnchorX:     0
     property real wordAnchorX:        0

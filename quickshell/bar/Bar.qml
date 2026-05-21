@@ -14,6 +14,18 @@ import "./modules"
 Item {
     id: root
 
+    // Name of the screen this bar instance lives on (set by shell.qml from
+    // the layer-shell surface's screen). Used to tell PopupState which
+    // screen's popup should open.
+    property string barScreen: ""
+
+    // Any pointer activity on this bar claims the popup for this screen.
+    // Pill opens are always preceded by a hover, so this reliably tracks
+    // the focused bar.
+    HoverHandler {
+        onHoveredChanged: if (hovered) PopupState.popupScreenName = root.barScreen
+    }
+
     Rectangle {
         id: bg
         anchors {
