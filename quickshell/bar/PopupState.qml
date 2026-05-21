@@ -36,6 +36,7 @@ Singleton {
     property real workspaceAnchorX:   0
     property real clockAnchorX:       0
     property real dateAnchorX:        0
+    property real notificationAnchorX: 0
     property real weatherCardW:       0
     property real wordCardW:          0
     property real audioCardW:         0
@@ -48,6 +49,7 @@ Singleton {
     property real workspaceCardW:     0
     property real clockCardW:         0
     property real dateCardW:          0
+    property real notificationCardW:   0
     property real weatherCardH:       0
     property real wordCardH:          0
     property real audioCardH:         0
@@ -60,6 +62,7 @@ Singleton {
     property real workspaceCardH:     0
     property real clockCardH:         0
     property real dateCardH:          0
+    property real notificationCardH:   0
 
     // Identifier of the workspace being previewed (e.g. "1", "special:chat").
     // Read by WorkspacePreviewCard to pick which windows to show.
@@ -98,6 +101,7 @@ Singleton {
     readonly property bool workspaceOpen:  currentPopup === "workspace"
     readonly property bool clockOpen:      currentPopup === "clock"
     readonly property bool dateOpen:       currentPopup === "date"
+    readonly property bool notificationOpen: currentPopup === "notification"
 
     Timer {
         id: closeTimer
@@ -130,6 +134,7 @@ Singleton {
     }
     function openClock() { _open("clock", () => root.clockAnchorX, () => root.clockCardW, () => root.clockCardH) }
     function openDate()  { _open("date",  () => root.dateAnchorX,  () => root.dateCardW,  () => root.dateCardH)  }
+    function openNotification() { _open("notification", () => root.notificationAnchorX, () => root.notificationCardW, () => root.notificationCardH) }
 
     // Cancel the pending close — used by the blob's hover overlay so the
     // popup stays visible while the pointer is over its card.
@@ -149,4 +154,5 @@ Singleton {
     function closeWorkspace()  { close() }
     function closeClock()      { close() }
     function closeDate()       { close() }
+    function closeNotification() { close() }
 }
