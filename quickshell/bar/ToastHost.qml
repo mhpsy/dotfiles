@@ -47,17 +47,15 @@ WlrLayershell {
         }
         // A toast above was removed: the rest slide up into place.
         // Column only ever changes a child's y; x stays 0.
+        //
+        // A Column positioner has NO `remove` transition (that exists only on
+        // views like ListView). The leaving toast therefore animates its own
+        // slide-out inside ToastItem, then drops itself from
+        // NotificationData.toasts — which is what triggers this `move`.
         move: Transition {
             NumberAnimation {
                 properties: "y"; duration: 280
                 easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1]
-            }
-        }
-        // Leaving toast: slide out to the right + fade out.
-        remove: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; to: 0; duration: 200 }
-                NumberAnimation { property: "x"; to: 56; duration: 240 }
             }
         }
 

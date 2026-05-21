@@ -5,9 +5,10 @@ import Quickshell.Services.Notifications
 import "."
 
 // A single toast banner (design B: rounded card + bottom countdown bar).
-// Lives inside ToastHost's stacking Column — entrance/exit/reposition motion
-// is handled by that Column's transitions. This file owns content, the 5s
-// countdown, hover-pause, and click handling.
+// Lives inside ToastHost's stacking Column — entrance + reposition motion is
+// handled by that Column's add/move transitions. This file owns content, the
+// 5s countdown, hover-pause, click handling, and its own slide-out exit
+// (a Column positioner has no `remove` transition).
 Item {
     id: toast
     required property var modelData
@@ -20,6 +21,8 @@ Item {
     // Countdown 1 -> 0 over 5s; drives the progress bar. Critical toasts never
     // count down — they persist until manually dismissed.
     property real progress: 1
+    // Set once the slide-out exit has begun, so dismiss() runs only once.
+    property bool dismissing: false
 
     NumberAnimation {
         id: countdown
@@ -27,12 +30,30 @@ Item {
         property: "progress"
         from: 1; to: 0
         duration: 5000
-        // removeToast() drops this entry from NotificationData.toasts, which
-        // destroys this delegate — safe: Qt keeps the signal sender alive
-        // through the finished() dispatch.
-        onFinished: NotificationData.removeToast(toast.notif)
+        onFinished: toast.dismiss()
     }
     Component.onCompleted: if (!toast.critical) countdown.start()
+
+    // Slide-out + fade exit. The Column has no `remove` transition, so the
+    // toast animates its OWN dismissal here, then drops itself from
+    // NotificationData.toasts — which destroys this delegate.
+    ParallelAnimation {
+        id: exitAnim
+        NumberAnimation { target: toast; property: "opacity"; to: 0; duration: 200 }
+        NumberAnimation {
+            target: toast; property: "x"; to: 56; duration: 240
+            easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1]
+        }
+        onFinished: NotificationData.removeToast(toast.notif)
+    }
+
+    // Begin dismissal — used by the countdown finishing and the ✕ button.
+    function dismiss() {
+        if (toast.dismissing) return
+        toast.dismissing = true
+        countdown.stop()
+        exitAnim.start()
+    }
 
     // Pause the countdown while the pointer is anywhere over the toast.
     // HoverHandler reports hover regardless of child MouseAreas.
@@ -159,7 +180,7 @@ Item {
                     anchors.margins: -5
                     hoverEnabled:    true
                     cursorShape:     Qt.PointingHandCursor
-                    onClicked:       NotificationData.removeToast(toast.notif)
+                    onClicked:       toast.dismiss()
                 }
             }
         }
