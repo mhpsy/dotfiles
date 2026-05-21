@@ -133,6 +133,8 @@ ShellRoot {
         Binding { target: PopupState; property: "clockCardH";      value: clockCard.implicitHeight      }
         Binding { target: PopupState; property: "dateCardW";       value: dateCard.implicitWidth        }
         Binding { target: PopupState; property: "dateCardH";       value: dateCard.implicitHeight       }
+        Binding { target: PopupState; property: "notificationCardW"; value: notificationCard.implicitWidth  }
+        Binding { target: PopupState; property: "notificationCardH"; value: notificationCard.implicitHeight }
 
         mask: Region { item: blob }
 
@@ -343,6 +345,18 @@ ShellRoot {
                     popupSurface.pad
                     - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
                 opacity:                  PopupState.currentPopup === "date" ? 1 : 0
+                visible:                  opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+            }
+
+            NotificationCard {
+                id: notificationCard
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top:              parent.top
+                anchors.topMargin:
+                    popupSurface.pad
+                    - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
+                opacity:                  PopupState.currentPopup === "notification" ? 1 : 0
                 visible:                  opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
             }
