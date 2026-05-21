@@ -81,8 +81,10 @@ toast 在上一份 spec 中被明确推迟,`NotificationData.dnd` 当时即为�
 - 点击卡片主体:`NotificationData.activate(notif)`(触发默认动作 + dismiss)。
 - ✕ 按钮:仅把该 toast 从 `NotificationData.toasts` 移除(不 dismiss 通知,
   通知仍留在通知中心)。
-- `urgency === NotificationUrgency.Critical`:不启动倒计时动画,不显示收缩
-  进度条,toast 一直留到手动 ✕ 或点击。
+- `urgency === NotificationUrgency.Critical`:与普通通知一样走 5 秒倒计时
+  并自动消失(用户要求所有通知都自动消失);仅保留红色强调 —— 应用名与
+  进度条用 `Theme.error` 着色,以示区别。
+  〔2026-05-21 修订:初版设计为 critical 不自消,实测后用户改为统一自消。〕
 
 ### `NotificationData.qml` 改动
 
@@ -121,7 +123,7 @@ toast 在上一份 spec 中被明确推迟,`NotificationData.dnd` 当时即为�
 - Toast:`notify-send` 触发 toast 右上角滑入,进度条 5 秒收缩后滑出;
   悬停暂停;点击触发默认动作;✕ 移除 toast 但通知仍在中心;连发 5 条
   确认最多 4 条、最旧被挤掉;`urgency=critical`(`notify-send -u critical`)
-  的 toast 不自动消失。
+  的 toast 同样 5 秒自消,仅进度条/应用名为红色。
 - DND:右键 pill 开 DND,再 `notify-send` —— 确认不弹 toast,但通知仍进
   中心、计数 +1。
 - `hyprctl layers` 确认 toast 面几何正常、无 toast 时可点击穿透。

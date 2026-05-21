@@ -18,8 +18,8 @@ Item {
     implicitWidth:  320
     implicitHeight: bg.implicitHeight
 
-    // Countdown 1 -> 0 over 5s; drives the progress bar. Critical toasts never
-    // count down — they persist until manually dismissed.
+    // Countdown 1 -> 0 over 5s; drives the progress bar. Every toast counts
+    // down — critical ones get the red accent (see below) but still auto-expire.
     property real progress: 1
     // Set once the slide-out exit has begun, so dismiss() runs only once.
     property bool dismissing: false
@@ -32,7 +32,7 @@ Item {
         duration: 5000
         onFinished: toast.dismiss()
     }
-    Component.onCompleted: if (!toast.critical) countdown.start()
+    Component.onCompleted: countdown.start()
 
     // Slide-out + fade exit. The Column has no `remove` transition, so the
     // toast animates its OWN dismissal here, then drops itself from
@@ -59,13 +59,7 @@ Item {
     // HoverHandler reports hover regardless of child MouseAreas.
     HoverHandler {
         id: hover
-        // pause()/resume() on a never-started animation (critical toasts never
-        // start the countdown) is a documented no-op, but gate it explicitly
-        // so the intent is clear.
-        onHoveredChanged: {
-            if (!toast.critical)
-                hover.hovered ? countdown.pause() : countdown.resume()
-        }
+        onHoveredChanged: hover.hovered ? countdown.pause() : countdown.resume()
     }
 
     Rectangle {
@@ -183,14 +177,14 @@ Item {
             }
         }
 
-        // countdown progress bar — hidden for critical toasts
+        // countdown progress bar — every toast counts down; critical toasts
+        // get the red accent to match their app-name colour.
         Rectangle {
-            visible:        !toast.critical
             anchors.bottom: parent.bottom
             anchors.left:   parent.left
             height: 3
             width:  bg.width * toast.progress
-            color:  Theme.primary
+            color:  toast.critical ? Theme.error : Theme.primary
             radius: 1.5
         }
     }
