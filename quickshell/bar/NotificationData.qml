@@ -10,8 +10,8 @@ import Quickshell.Services.Notifications
 // directly, because freedesktop notifications carry no arrival timestamp and
 // the card needs one for relative-time labels. Each entry is { notif, time }.
 //
-// No toast banners (v1): new notifications are stored silently. No persistence:
-// the list empties on quickshell restart.
+// New notifications also push a toast banner (unless DND is on) — see `toasts`.
+// No persistence: both lists empty on quickshell restart.
 Singleton {
     id: root
 
@@ -26,8 +26,20 @@ Singleton {
     readonly property var list: root.entries.slice().reverse()
     readonly property int count: root.entries.length
 
+    // Notifications currently shown as toast banners — a subset of `entries`,
+    // kept as a separate list. Capped at maxToasts; the oldest drops when full.
+    property var toasts: []
+    readonly property int maxToasts: 4
+
     function _remove(notif) {
         root.entries = root.entries.filter((e) => e.notif !== notif)
+        root.toasts  = root.toasts.filter((e) => e.notif !== notif)
+    }
+
+    // Drop a toast banner only — the notification itself stays in `entries`
+    // (the notification center). Called on toast timeout / toast ✕.
+    function removeToast(notif) {
+        root.toasts = root.toasts.filter((e) => e.notif !== notif)
     }
 
     // Dismiss one notification — dismiss() emits `closed`, which _remove()s it.
@@ -77,7 +89,16 @@ Singleton {
             // object's properties in place — Quickshell does NOT re-emit
             // onNotification for them — so we only handle new notifications.
             notif.closed.connect(function () { root._remove(notif) })
-            root.entries = root.entries.concat([{ notif: notif, time: Date.now() }])
+            const entry = { notif: notif, time: Date.now() }
+            root.entries = root.entries.concat([entry])
+
+            // Push a toast unless Do-Not-Disturb is on. Keep at most maxToasts;
+            // the oldest banner drops (the notification stays in `entries`).
+            if (!root.dnd) {
+                let t = root.toasts.concat([entry])
+                if (t.length > root.maxToasts) t = t.slice(t.length - root.maxToasts)
+                root.toasts = t
+            }
         }
     }
 }
