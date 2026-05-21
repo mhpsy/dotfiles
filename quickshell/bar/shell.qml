@@ -370,4 +370,7 @@ ShellRoot {
             }
         }
     }
+
+    // ---- toast surface (top-right, below the bar) ----
+    ToastHost {}
 }
