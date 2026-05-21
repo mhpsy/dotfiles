@@ -79,7 +79,7 @@ Item {
             Layout.fillWidth:       true
             Layout.preferredHeight: Math.min(contentHeight, card.maxListHeight)
             clip:           true
-            model:          Hyprland.toplevels
+            model:          Hyprland.toplevels.values
             spacing:        2
             boundsBehavior: Flickable.StopAtBounds
             interactive:    contentHeight > card.maxListHeight
