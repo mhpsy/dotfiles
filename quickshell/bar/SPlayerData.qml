@@ -66,12 +66,23 @@ Singleton {
     function next()     { root._send({ type: "control", data: { command: "next"   } }) }
     function previous() { root._send({ type: "control", data: { command: "prev"   } }) }
 
+    // SPlayer's `name`/`artists`/`album` may be rich objects/arrays; the
+    // `*Name` fields are plain strings. Coerce defensively to a string so the
+    // string properties never receive a QJSValue object.
+    function _str(v) {
+        if (typeof v === "string") return v
+        if (Array.isArray(v))
+            return v.map((x) => (x && x.name) ? x.name : ("" + x)).join(" / ")
+        if (v && typeof v === "object") return v.name || ""
+        return (v !== undefined && v !== null) ? ("" + v) : ""
+    }
+
     // song-info: duration/currentTime are in SECONDS
     function _applySongInfo(d) {
-        root.songName = d.name || ""
-        root.artists  = d.artists || ""
-        root.album    = d.album || ""
-        root.cover    = d.cover || ""
+        root.songName = root._str(d.playName)   || root._str(d.name)
+        root.artists  = root._str(d.artistName) || root._str(d.artists)
+        root.album    = root._str(d.albumName)  || root._str(d.album)
+        root.cover    = root._str(d.cover)
         if (typeof d.duration === "number")    root.durationMs = d.duration * 1000
         if (Array.isArray(d.lrcData))          root.lrcData = d.lrcData
         if (Array.isArray(d.yrcData))          root.yrcData = d.yrcData
