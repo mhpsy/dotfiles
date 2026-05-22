@@ -56,6 +56,7 @@ Item {
         SpecialButton { name: "chat";          icon: "";   label: "CHAT" }
         Weather {}
         Quotes {}
+        Media {}
         ActiveWindow { Layout.maximumWidth: 360 }
     }
 
