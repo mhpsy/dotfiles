@@ -51,9 +51,9 @@ Item {
 
         Clock {}
         DatePill {}
+        SpecialButton { name: "entertainment"; icon: "";    label: "DOCS" }
         SpecialButton { name: "drawer";        icon: ""; label: "DEV"  }
         SpecialButton { name: "chat";          icon: "";   label: "CHAT" }
-        SpecialButton { name: "entertainment"; icon: "";    label: "DOCS" }
         Weather {}
         Quotes {}
         ActiveWindow { Layout.maximumWidth: 360 }
@@ -80,7 +80,6 @@ Item {
         spacing: Theme.gap
 
         Updates {}
-        Reboot {}
         Caffeine {}
         Brightness {}
         Audio {}

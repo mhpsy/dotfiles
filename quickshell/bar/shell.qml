@@ -52,6 +52,10 @@ ShellRoot {
         value:    PopupState.wordOpen
     }
 
+    // Anchor the notification daemon so it's alive whenever the shell runs,
+    // independent of whether the Notification pill is visible.
+    readonly property var _notifAnchor: NotificationData
+
     // ---- bar surface (TOP) — one instance per connected screen ----
     Variants {
         model: Quickshell.screens
@@ -145,6 +149,12 @@ ShellRoot {
         Binding { target: PopupState; property: "clockCardH";      value: clockCard.implicitHeight      }
         Binding { target: PopupState; property: "dateCardW";       value: dateCard.implicitWidth        }
         Binding { target: PopupState; property: "dateCardH";       value: dateCard.implicitHeight       }
+        Binding { target: PopupState; property: "notificationCardW"; value: notificationCard.implicitWidth  }
+        Binding { target: PopupState; property: "notificationCardH"; value: notificationCard.implicitHeight }
+        Binding { target: PopupState; property: "exitCardW";       value: exitCard.implicitWidth        }
+        Binding { target: PopupState; property: "exitCardH";       value: exitCard.implicitHeight       }
+        Binding { target: PopupState; property: "windowCardW";     value: windowCard.implicitWidth      }
+        Binding { target: PopupState; property: "windowCardH";     value: windowCard.implicitHeight     }
 
         mask: Region { item: blob }
 
@@ -198,7 +208,10 @@ ShellRoot {
             // same regardless of which pill it's anchored to.
             Rectangle {
                 anchors.fill: parent
-                color:   Theme.surface
+                // ~85% opaque — lets a bit of wallpaper bleed through while
+                // keeping dense popup text legible. alpha set on the color
+                // (not the Rectangle) so child cards stay 100% opaque.
+                color:   Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.85)
                 topLeftRadius:     0
                 topRightRadius:    0
                 bottomLeftRadius:  popupSurface.bottomR
@@ -358,6 +371,42 @@ ShellRoot {
                 Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
             }
 
+            NotificationCard {
+                id: notificationCard
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top:              parent.top
+                anchors.topMargin:
+                    popupSurface.pad
+                    - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
+                opacity:                  PopupState.currentPopup === "notification" ? 1 : 0
+                visible:                  opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+            }
+
+            ExitCard {
+                id: exitCard
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top:              parent.top
+                anchors.topMargin:
+                    popupSurface.pad
+                    - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
+                opacity:                  PopupState.currentPopup === "exit" ? 1 : 0
+                visible:                  opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+            }
+
+            WindowCard {
+                id: windowCard
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top:              parent.top
+                anchors.topMargin:
+                    popupSurface.pad
+                    - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
+                opacity:                  PopupState.currentPopup === "window" ? 1 : 0
+                visible:                  opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+            }
+
             MouseArea {
                 anchors.fill:    parent
                 hoverEnabled:    true
@@ -368,4 +417,7 @@ ShellRoot {
         }
     }
     }
+
+    // ---- toast surface (top-right, below the bar) ----
+    ToastHost {}
 }
