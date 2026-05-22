@@ -172,6 +172,32 @@ Item {
             }
         }
 
+        // ---- spectrum ----
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: 36
+            Row {
+                anchors.centerIn: parent
+                spacing: 3
+                Repeater {
+                    model: SpectrumData.bars
+                    delegate: Item {
+                        required property var modelData
+                        width:  7
+                        height: 36
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            width:  parent.width
+                            height: Math.max(2, modelData * 34)
+                            radius: 2
+                            color:  Theme.primary
+                            Behavior on height { NumberAnimation { duration: 80 } }
+                        }
+                    }
+                }
+            }
+        }
+
         // ---- lyrics ----
         Item {
             Layout.fillWidth: true
