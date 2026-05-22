@@ -88,6 +88,7 @@ Item {
         Battery {}
         Network {}
         SystemMonitor {}
+        Usage {}
         Tray {}
         Notification {}
         Exit {}
