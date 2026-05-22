@@ -182,13 +182,13 @@ Item {
                 Repeater {
                     model: SpectrumData.bars
                     delegate: Item {
-                        required property var modelData
+                        required property real v
                         width:  7
                         height: 36
                         Rectangle {
                             anchors.bottom: parent.bottom
                             width:  parent.width
-                            height: Math.max(2, modelData * 34)
+                            height: Math.max(2, v * 34)
                             radius: 2
                             color:  Theme.primary
                             Behavior on height { NumberAnimation { duration: 80 } }

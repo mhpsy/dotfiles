@@ -6,20 +6,26 @@ import "."
 
 // Audio spectrum source. Runs `cava` (raw ascii output) only while the media
 // popup is open — no point doing FFT when nothing displays it. Each cava
-// frame is one line of 24 ';'-separated integers 0..1000; exposed as `bars`,
-// 24 floats in [0,1].
+// frame is one line of 24 ';'-separated integers 0..1000.
+//
+// Bars live in a ListModel mutated IN PLACE (setProperty) rather than a
+// reassigned array: that keeps the Repeater delegates alive across frames so
+// their height Behavior animates and there's no 60fps create/destroy churn.
 Singleton {
     id: root
 
     readonly property int barCount: 24
-    property var bars: []
+    readonly property var bars: barsModel    // consumers: Repeater { model: SpectrumData.bars }
+
+    ListModel { id: barsModel }
 
     function _zero() {
-        const z = []
-        for (let i = 0; i < root.barCount; i++) z.push(0)
-        root.bars = z
+        for (let i = 0; i < root.barCount; i++) barsModel.setProperty(i, "v", 0)
     }
-    Component.onCompleted: root._zero()
+
+    Component.onCompleted: {
+        for (let i = 0; i < root.barCount; i++) barsModel.append({ v: 0 })
+    }
 
     Process {
         id: proc
@@ -29,12 +35,10 @@ Singleton {
             splitMarker: "\n"
             onRead: (line) => {
                 const parts = ("" + line).split(";")
-                const vals = []
                 for (let i = 0; i < root.barCount; i++) {
                     const v = parseFloat(parts[i])
-                    vals.push(isNaN(v) ? 0 : Math.max(0, Math.min(1, v / 1000)))
+                    barsModel.setProperty(i, "v", isNaN(v) ? 0 : Math.max(0, Math.min(1, v / 1000)))
                 }
-                root.bars = vals
             }
         }
     }
