@@ -122,9 +122,9 @@ Singleton {
         url:    "ws://localhost:25885"
         active: true
         onStatusChanged: {
-            if (status === WebSocket.Open) {
+            if (ws.status === WebSocket.Open) {
                 root._send({ type: "get-song-info" })
-            } else if (status === WebSocket.Closed || status === WebSocket.Error) {
+            } else if (ws.status === WebSocket.Closed || ws.status === WebSocket.Error) {
                 root._reset()
                 reconnect.restart()
             }
