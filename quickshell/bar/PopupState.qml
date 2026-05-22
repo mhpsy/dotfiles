@@ -47,6 +47,7 @@ Singleton {
     property real exitAnchorX:         0
     property real windowAnchorX:       0
     property real mediaAnchorX:        0
+    property real usageAnchorX:        0
     property real weatherCardW:       0
     property real wordCardW:          0
     property real audioCardW:         0
@@ -63,6 +64,7 @@ Singleton {
     property real exitCardW:           0
     property real windowCardW:         0
     property real mediaCardW:          0
+    property real usageCardW:          0
     property real weatherCardH:       0
     property real wordCardH:          0
     property real audioCardH:         0
@@ -79,6 +81,7 @@ Singleton {
     property real exitCardH:           0
     property real windowCardH:         0
     property real mediaCardH:          0
+    property real usageCardH:          0
 
     // Identifier of the workspace being previewed (e.g. "1", "special:chat").
     // Read by WorkspacePreviewCard to pick which windows to show.
@@ -121,6 +124,7 @@ Singleton {
     readonly property bool exitOpen:   currentPopup === "exit"
     readonly property bool windowOpen: currentPopup === "window"
     readonly property bool mediaOpen:  currentPopup === "media"
+    readonly property bool usageOpen:  currentPopup === "usage"
 
     Timer {
         id: closeTimer
@@ -157,6 +161,7 @@ Singleton {
     function openExit()   { _open("exit",   () => root.exitAnchorX,   () => root.exitCardW,   () => root.exitCardH)   }
     function openWindow() { _open("window", () => root.windowAnchorX, () => root.windowCardW, () => root.windowCardH) }
     function openMedia() { _open("media", () => root.mediaAnchorX, () => root.mediaCardW, () => root.mediaCardH) }
+    function openUsage() { _open("usage", () => root.usageAnchorX, () => root.usageCardW, () => root.usageCardH) }
 
     // Cancel the pending close — used by the blob's hover overlay so the
     // popup stays visible while the pointer is over its card.
@@ -180,4 +185,5 @@ Singleton {
     function closeExit()   { close() }
     function closeWindow() { close() }
     function closeMedia() { close() }
+    function closeUsage() { close() }
 }
