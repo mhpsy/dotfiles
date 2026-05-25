@@ -2,14 +2,18 @@ import QtQuick
 import Quickshell.Io
 import ".."
 
-// Wallpaper pill — launches waypaper for quick wallpaper switching.
-// No popup; click is the whole interaction.
+// Wallpaper pill — hover opens the WallpaperCard popup (thumbnail grid
+// + random + GUI buttons). Right-click is a quick "switch to a random
+// wallpaper" shortcut. Left-click is a no-op (popup is hover-driven).
 Rectangle {
     id: root
+    readonly property bool active: PopupState.wallpaperOpen
+
     radius:  Theme.radius
-    color:   Theme.surfaceContainerHigh
+    color:   active ? Theme.primary : Theme.surfaceContainerHigh
     implicitWidth:  icon.implicitWidth + 2 * Theme.pad
     implicitHeight: Theme.pillHeight
+    Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutQuad } }
 
     Text {
         id: icon
@@ -18,18 +22,21 @@ Rectangle {
         font.family:    Theme.glyphFont
         font.styleName: Theme.glyphStyle
         font.pixelSize: Theme.textSize
-        color:          Theme.fgSurfaceVariant
+        color:          root.active ? Theme.fgPrimaryContainer : Theme.fgSurfaceVariant
     }
-
-    Process { id: launchProc; command: ["bash", "-c", "waypaper &"] }
 
     MouseArea {
         anchors.fill: parent
-        cursorShape:  Qt.PointingHandCursor
         hoverEnabled: true
-        onEntered:    root.color = Theme.primary
-        onExited:     root.color = Theme.surfaceContainerHigh
-        onClicked:    launchProc.running = true
+        cursorShape:  Qt.PointingHandCursor
+        acceptedButtons: Qt.RightButton   // left-click: no action
+        onEntered:       PopupState.openWallpaper()
+        onExited:        PopupState.closeWallpaper()
+        onClicked:       WallpaperData.randomWallpaper()
     }
-    Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutQuad } }
+
+    function reportAnchor() { PopupState.wallpaperAnchorX = mapToItem(null, width / 2, 0).x }
+    onXChanged:            reportAnchor()
+    onWidthChanged:        reportAnchor()
+    Component.onCompleted: reportAnchor()
 }
