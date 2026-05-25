@@ -83,6 +83,7 @@ Item {
         Updates {}
         Caffeine {}
         Brightness {}
+        Wallpaper {}
         Audio {}
         Bluetooth {}
         Battery {}
