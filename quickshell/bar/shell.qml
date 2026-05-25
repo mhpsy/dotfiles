@@ -102,7 +102,10 @@ ShellRoot {
         namespace:     "qs-bar-popup"
         layer:         WlrLayer.Overlay
         exclusionMode: ExclusionMode.Ignore
-        keyboardFocus: WlrKeyboardFocus.None
+        // OnDemand so NetworkCard's wifi password TextInput can grab focus
+        // on click. No other card has a focusable input, so this is a no-op
+        // for them — clicking those cards never demands focus.
+        keyboardFocus: WlrKeyboardFocus.OnDemand
         color:         "transparent"
 
         // Popup geometry. Top corners are flat (sit flush against the bar);
