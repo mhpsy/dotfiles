@@ -162,6 +162,8 @@ ShellRoot {
         Binding { target: PopupState; property: "mediaCardH";      value: mediaCard.implicitHeight      }
         Binding { target: PopupState; property: "usageCardW";      value: usageCard.implicitWidth       }
         Binding { target: PopupState; property: "usageCardH";      value: usageCard.implicitHeight      }
+        Binding { target: PopupState; property: "wallpaperCardW";  value: wallpaperCard.implicitWidth   }
+        Binding { target: PopupState; property: "wallpaperCardH";  value: wallpaperCard.implicitHeight  }
 
         mask: Region { item: blob }
 
@@ -434,6 +436,18 @@ ShellRoot {
                     popupSurface.pad
                     - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
                 opacity:                  PopupState.currentPopup === "usage" ? 1 : 0
+                visible:                  opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
+            }
+
+            WallpaperCard {
+                id: wallpaperCard
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top:              parent.top
+                anchors.topMargin:
+                    popupSurface.pad
+                    - (implicitHeight + 5 + popupSurface.pad) * (1 - blob.openness)
+                opacity:                  PopupState.currentPopup === "wallpaper" ? 1 : 0
                 visible:                  opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 450; easing.bezierCurve: [0.38, 1.21, 0.22, 1, 1, 1] } }
             }
