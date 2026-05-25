@@ -34,6 +34,20 @@ Item {
         }
     }
 
+    // Clear expansion if the expanded SSID drops off the list (e.g. rescan
+    // removed it). Otherwise the Binding would keep PopupState.pinned=true
+    // with no surviving TextInput to dismiss via Esc.
+    Connections {
+        target: NetworkData
+        function onWifiNetworksChanged() {
+            if (card.expandedSsid !== "" &&
+                !NetworkData.wifiNetworks.some(function (n) { return n.ssid === card.expandedSsid })) {
+                card.expandedSsid = ""
+                card.lastError    = ""
+            }
+        }
+    }
+
     // ---- height derived from data ----
     readonly property int n: NetworkData.wifiNetworks.length
     readonly property int wifiSectionH:
