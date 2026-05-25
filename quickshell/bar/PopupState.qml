@@ -23,6 +23,11 @@ Singleton {
 
     property string currentPopup: ""
 
+    // When true, hover-out close() is a no-op. Cards set this during
+    // multi-step interactions (e.g. NetworkCard password entry) so the
+    // popup doesn't dismiss while the user moves the cursor off it.
+    property bool pinned: false
+
     // Name of the screen whose bar the popup belongs to. Set by Bar.qml's
     // HoverHandler whenever the pointer enters a bar — since every pill open
     // is preceded by a hover over that bar, this always reflects the screen
@@ -167,7 +172,7 @@ Singleton {
     // popup stays visible while the pointer is over its card.
     function keepOpen() { closeTimer.stop() }
 
-    function close()           { closeTimer.restart() }
+    function close()           { if (!root.pinned) closeTimer.restart() }
     // Per-name close aliases for symmetry — all schedule the same timer.
     function closeWeather()    { close() }
     function closeWord()       { close() }
