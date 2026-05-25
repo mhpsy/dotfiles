@@ -3,21 +3,24 @@ import QtQuick.Layouts
 import Quickshell.Hyprland
 import ".."
 
-// Workspaces — waybar style:
+// Workspaces — waybar-shape pills with a single SHARED sliding indicator
+// capsule. Per-pill primaryContainer bg is gone; the indicator behind
+// the row is the visible "active" treatment, and it springs between
+// pills whenever the active workspace changes (mouse, keyboard, or any
+// external hyprctl dispatch).
 //
-//   inactive → transparent bg, just the number in fg
-//   active   → primary_container bg, fg flipped to on_primary, min-width 40
-//   hover    → same look as active
-//
-// Persistent: workspaces 1..N are always rendered even if Hyprland hasn't
+// Persistent: workspaces 1..N always rendered even if Hyprland hasn't
 // allocated them yet (matches waybar's `persistent-workspaces: "*": N`).
-// Non-existent placeholders are dimmed so real-but-inactive workspaces
-// still pop.
-RowLayout {
+// Non-existent placeholders are dimmed.
+Item {
     id: root
-    spacing: 3
 
     readonly property int persistentCount: 5
+
+    // Active-pill geometry — each pill writes these on activate / resize /
+    // layout reposition. Indicator binds to them with a SpringAnimation.
+    property real activePillX:     0
+    property real activePillWidth: 0
 
     readonly property var items: {
         const real    = Hyprland.workspaces ? Hyprland.workspaces.values : []
@@ -43,55 +46,105 @@ RowLayout {
         return out
     }
 
-    Repeater {
-        model: root.items
+    // Match the row's natural size so the bar's RowLayout in Bar.qml
+    // can size us correctly.
+    implicitWidth:  row.implicitWidth
+    implicitHeight: row.implicitHeight
 
-        delegate: Rectangle {
-            id: pill
-            required property var modelData
+    // ---- Sliding indicator (z:0, behind pills) ----
+    Rectangle {
+        id: indicator
+        z: 0
+        x:      root.activePillX
+        width:  root.activePillWidth
+        height: Theme.pillHeight
+        y:      (root.height - height) / 2
+        radius: 15
+        color:  Theme.primaryContainer
+        // width:0 by default = invisible at startup before any pill seeds.
+        Behavior on x     { SpringAnimation { spring: 2.5; damping: 0.25; epsilon: 0.5 } }
+        Behavior on width { SpringAnimation { spring: 2.5; damping: 0.25; epsilon: 0.5 } }
+    }
 
-            readonly property bool isActive: modelData && modelData.isActive
-            readonly property bool isReal:   modelData && modelData.isReal
-            // hover counts as "active-look" — matches waybar's button:hover.
-            readonly property bool litUp:    isActive || ma.containsMouse
+    // ---- Pill row (z:1, on top of indicator) ----
+    RowLayout {
+        id: row
+        z: 1
+        anchors.left:           parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
 
-            // Active: fixed 40px (waybar min-width). Inactive: tight around
-            // the digit (pad 8 each side, never narrower than pillHeight).
-            Layout.preferredWidth: isActive
-                                       ? 40
-                                       : Math.max(label.implicitWidth + 16, Theme.pillHeight)
-            Layout.preferredHeight: Theme.pillHeight
-            radius: 15
+        Repeater {
+            model: root.items
 
-            color:   litUp ? Theme.primaryContainer : "transparent"
-            opacity: (isActive || isReal) ? 1.0 : 0.55
+            delegate: Rectangle {
+                id: pill
+                required property var modelData
 
-            Behavior on Layout.preferredWidth { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad } }
-            Behavior on color                 { ColorAnimation  { duration: 250 } }
-            Behavior on opacity               { NumberAnimation { duration: 250 } }
+                readonly property bool isActive: modelData && modelData.isActive
+                readonly property bool isReal:   modelData && modelData.isReal
 
-            Text {
-                id: label
-                anchors.centerIn: parent
-                text:        modelData ? modelData.id : ""
-                color:       pill.litUp ? Theme.fgPrimaryContainer : Theme.fgSurface
-                font.family: Theme.uiFont
-                font.pixelSize: Theme.textSize
-                font.bold:   true
-                Behavior on color { ColorAnimation { duration: 250 } }
-            }
+                // Active: fixed 40px (waybar min-width). Inactive: tight
+                // around the digit (pad 8 each side, never narrower than
+                // pillHeight).
+                Layout.preferredWidth: isActive
+                                           ? 40
+                                           : Math.max(label.implicitWidth + 16, Theme.pillHeight)
+                Layout.preferredHeight: Theme.pillHeight
+                radius: 15
 
-            MouseArea {
-                id: ma
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape:  Qt.PointingHandCursor
-                onClicked: Hyprland.dispatch("workspace " + modelData.id)
-                onEntered: {
-                    PopupState.workspaceAnchorX = pill.mapToItem(null, pill.width / 2, 0).x
-                    PopupState.openWorkspace(modelData.id.toString())
+                color:   "transparent"       // indicator behind handles "active" look
+                opacity: (isActive || isReal) ? 1.0 : 0.55
+
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad } }
+                Behavior on opacity               { NumberAnimation { duration: 250 } }
+
+                // Subtle hover background — only when NOT active (otherwise
+                // it would muddy the primaryContainer indicator behind).
+                Rectangle {
+                    id: hoverBg
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: ma.containsMouse && !pill.isActive
+                           ? Theme.surfaceContainerHigh
+                           : "transparent"
+                    Behavior on color { ColorAnimation { duration: 150 } }
                 }
-                onExited: PopupState.closeWorkspace()
+
+                Text {
+                    id: label
+                    anchors.centerIn: parent
+                    text:        modelData ? modelData.id : ""
+                    color:       pill.isActive ? Theme.fgPrimaryContainer : Theme.fgSurface
+                    font.family: Theme.uiFont
+                    font.pixelSize: Theme.textSize
+                    font.bold:   true
+                    Behavior on color { ColorAnimation { duration: 250 } }
+                }
+
+                MouseArea {
+                    id: ma
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape:  Qt.PointingHandCursor
+                    onClicked: Hyprland.dispatch("workspace " + modelData.id)
+                    onEntered: {
+                        PopupState.workspaceAnchorX = pill.mapToItem(null, pill.width / 2, 0).x
+                        PopupState.openWorkspace(modelData.id.toString())
+                    }
+                    onExited: PopupState.closeWorkspace()
+                }
+
+                // Publish geometry to the root so the indicator springs to
+                // the active pill. Four triggers — flips active, layout
+                // x changes, width changes (the Layout.preferredWidth
+                // Behavior animates between 40 and the tight value, and
+                // the indicator should follow that growth/shrink), and
+                // initial completion for seeding the first frame.
+                onIsActiveChanged: if (isActive) { root.activePillX = x; root.activePillWidth = width }
+                onXChanged:        if (isActive) root.activePillX     = x
+                onWidthChanged:    if (isActive) root.activePillWidth = width
+                Component.onCompleted: if (isActive) { root.activePillX = x; root.activePillWidth = width }
             }
         }
     }
