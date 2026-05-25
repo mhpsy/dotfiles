@@ -106,6 +106,7 @@ Item {
             ScrollBar.vertical.policy:   ScrollBar.AsNeeded
 
             GridLayout {
+                width: parent.width
                 columns: 4
                 columnSpacing: 8
                 rowSpacing: 8
@@ -125,7 +126,7 @@ Item {
                         clip:   true
                         color:  Theme.surface
 
-                        border.width: tile.isCurrent ? 2 : (tile.hovered ? 2 : 0)
+                        border.width: (tile.isCurrent || tile.hovered) ? 2 : 0
                         border.color: tile.isCurrent ? Theme.primary : Theme.fgSurfaceVariant
                         Behavior on border.color { ColorAnimation { duration: 120 } }
 
