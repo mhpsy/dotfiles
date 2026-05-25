@@ -16,6 +16,16 @@ Item {
     // ---- launch waypaper GUI ----
     Process { id: launchProc; command: ["bash", "-c", "waypaper &"] }
 
+    // Re-enumerate the wallpaper folder + re-read current path whenever
+    // the popup is about to open. Catches new files added since the last
+    // poll without needing inotify.
+    Connections {
+        target: PopupState
+        function onWallpaperOpenChanged() {
+            if (PopupState.wallpaperOpen) WallpaperData.refresh()
+        }
+    }
+
     ColumnLayout {
         id: col
         anchors {
