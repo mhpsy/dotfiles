@@ -5,26 +5,53 @@ import Quickshell.Io
 
 // Shared Bluetooth state.
 //
-// `connectedDevices` is a list of { mac, name, battery } per connected
-// device. Battery comes from `bluetoothctl info <mac>` — only present for
-// devices that report it via the GATT Battery service (most modern
+// `pairedDevices` is the full paired list with a connected flag per row.
+// `connectedDevices` is kept as a derived subset so the pill's
+// single-device-battery logic (modules/Bluetooth.qml) stays working
+// without churn.
+//
+// Battery comes from `bluetoothctl info <mac>` / UPower -- only present
+// for devices that report it via the GATT Battery service (most modern
 // headsets, mice, controllers; not all keyboards).
 Singleton {
     id: root
     property bool powered: false
-    property var  connectedDevices: []   // [{mac, name, battery: int|null}]
+    property var  pairedDevices: []    // [{mac, name, battery: int|null, connected: bool}]
 
+    readonly property var connectedDevices:
+        pairedDevices.filter(function (d) { return d.connected })
     readonly property int  connectedCount: connectedDevices.length
     readonly property var  singleDevice:   connectedCount === 1 ? connectedDevices[0] : null
 
     function refresh() { if (!proc.running) proc.running = true }
 
-    // One bash invocation: list connected devices, dump info for each,
-    // emit one CSV-ish line per device. Powered state on the last line.
+    // Toggle the radio.
+    function setPowered(on) {
+        powerProc.command = ["bluetoothctl", "power", on ? "on" : "off"]
+        powerProc.running = false
+        powerProc.running = true
+    }
+
+    // Connect a paired-but-offline device.
+    function connectDevice(mac) {
+        connProc.command = ["bluetoothctl", "connect", mac]
+        connProc.running = false
+        connProc.running = true
+    }
+
+    // Disconnect a connected device.
+    function disconnect(mac) {
+        discProc.command = ["bluetoothctl", "disconnect", mac]
+        discProc.running = false
+        discProc.running = true
+    }
+
+    Process { id: powerProc; onExited: root.refresh() }
+    Process { id: connProc;  onExited: root.refresh() }
+    Process { id: discProc;  onExited: root.refresh() }
+
     Process {
         id: proc
-        // Defined in scripts/bluetooth-info.sh — kept out of QML because
-        // template literals would interpret ${...} as JS substitutions.
         command: ["bash", Quickshell.env("HOME") + "/.config/quickshell/bar/scripts/bluetooth-info.sh"]
         stdout: StdioCollector {
             id: out
@@ -38,15 +65,16 @@ Singleton {
                         continue
                     }
                     const parts = line.split('|')
-                    if (parts.length < 2) continue
+                    if (parts.length < 4) continue
                     const bat = parseInt(parts[2])
                     devices.push({
-                        mac:     parts[0],
-                        name:    parts[1],
-                        battery: isNaN(bat) ? null : bat
+                        mac:       parts[0],
+                        name:      parts[1],
+                        battery:   isNaN(bat) ? null : bat,
+                        connected: parts[3] === "1"
                     })
                 }
-                root.connectedDevices = devices
+                root.pairedDevices = devices
             }
         }
     }
