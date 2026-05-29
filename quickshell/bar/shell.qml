@@ -102,10 +102,17 @@ ShellRoot {
         namespace:     "qs-bar-popup"
         layer:         WlrLayer.Overlay
         exclusionMode: ExclusionMode.Ignore
-        // OnDemand so NetworkCard's wifi password TextInput can grab focus
-        // on click. No other card has a focusable input, so this is a no-op
-        // for them — clicking those cards never demands focus.
-        keyboardFocus: WlrKeyboardFocus.OnDemand
+        // Keyboard focus is conditional: None for every popup EXCEPT network.
+        // A permanently-OnDemand layer surface gets keyboard focus the moment
+        // the pointer enters its (hover-opened) input region under
+        // follow_mouse=1, swallowing keystrokes — the whole bar appears to
+        // "kill" the keyboard on hover. Only NetworkCard has a focusable input
+        // (wifi password), so only that popup demands focus; everything else
+        // stays None and never steals the keyboard. Returns to None on close,
+        // handing focus back automatically.
+        keyboardFocus: PopupState.currentPopup === "network"
+                       ? WlrKeyboardFocus.OnDemand
+                       : WlrKeyboardFocus.None
         color:         "transparent"
 
         // Popup geometry. Top corners are flat (sit flush against the bar);
