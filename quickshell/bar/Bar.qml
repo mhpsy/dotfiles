@@ -54,6 +54,7 @@ Item {
         SpecialButton { name: "entertainment"; icon: "";    label: "DOCS" }
         SpecialButton { name: "drawer";        icon: ""; label: "DEV"  }
         SpecialButton { name: "chat";          icon: "";   label: "CHAT" }
+        Launcher {}
         Weather {}
         Quotes {}
         Media {}

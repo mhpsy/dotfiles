@@ -54,6 +54,7 @@ Singleton {
     property real mediaAnchorX:        0
     property real usageAnchorX:        0
     property real wallpaperAnchorX:   0
+    property real launcherAnchorX:    0
     property real weatherCardW:       0
     property real wordCardW:          0
     property real audioCardW:         0
@@ -72,6 +73,7 @@ Singleton {
     property real mediaCardW:          0
     property real usageCardW:          0
     property real wallpaperCardW:     0
+    property real launcherCardW:      0
     property real weatherCardH:       0
     property real wordCardH:          0
     property real audioCardH:         0
@@ -90,6 +92,7 @@ Singleton {
     property real mediaCardH:          0
     property real usageCardH:          0
     property real wallpaperCardH:     0
+    property real launcherCardH:      0
 
     // Identifier of the workspace being previewed (e.g. "1", "special:chat").
     // Read by WorkspacePreviewCard to pick which windows to show.
@@ -134,6 +137,7 @@ Singleton {
     readonly property bool mediaOpen:  currentPopup === "media"
     readonly property bool usageOpen:  currentPopup === "usage"
     readonly property bool wallpaperOpen: currentPopup === "wallpaper"
+    readonly property bool launcherOpen:  currentPopup === "launcher"
 
     Timer {
         id: closeTimer
@@ -172,6 +176,7 @@ Singleton {
     function openMedia() { _open("media", () => root.mediaAnchorX, () => root.mediaCardW, () => root.mediaCardH) }
     function openUsage() { _open("usage", () => root.usageAnchorX, () => root.usageCardW, () => root.usageCardH) }
     function openWallpaper() { _open("wallpaper", () => root.wallpaperAnchorX, () => root.wallpaperCardW, () => root.wallpaperCardH) }
+    function openLauncher()  { _open("launcher",  () => root.launcherAnchorX,  () => root.launcherCardW,  () => root.launcherCardH)  }
 
     // Cancel the pending close — used by the blob's hover overlay so the
     // popup stays visible while the pointer is over its card.
@@ -197,4 +202,5 @@ Singleton {
     function closeMedia() { close() }
     function closeUsage() { close() }
     function closeWallpaper() { close() }
+    function closeLauncher()  { close() }
 }
