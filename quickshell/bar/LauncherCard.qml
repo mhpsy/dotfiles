@@ -33,7 +33,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text:           "应用 (" + LauncherData.entries.length + ")"
+                text:           "应用"
                 color:          Theme.fgSurface
                 font.family:    Theme.uiFont
                 font.pixelSize: 14

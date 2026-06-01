@@ -26,7 +26,7 @@ Singleton {
     // ---- EDIT ME: your favourite apps -------------------------------------
     // Strings are desktop-entry ids; objects are custom commands.
     property var apps: [
-        "firefox",
+        "google-chrome",
         "code",
         "kitty",
         "com.mitchellh.ghostty",
