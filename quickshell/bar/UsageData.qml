@@ -36,7 +36,10 @@ Singleton {
 
     Process {
         id: proc
-        // -lc: a login shell so mise puts `ccusage` on PATH.
+        // `mise exec` resolves `ccusage` from mise's node regardless of the
+        // launching env. A bare `bash -lc ccusage` fails when qs is started
+        // with a minimal PATH (Hyprland exec): non-interactive login bash
+        // doesn't activate mise, so `ccusage` is not found and the pill freezes.
         command: ["bash", "-lc", root._cmd()]
         stdout: StdioCollector {
             id: out
@@ -50,7 +53,7 @@ Singleton {
         const s = "" + since.getFullYear()
                 + ("0" + (since.getMonth() + 1)).slice(-2)
                 + ("0" + since.getDate()).slice(-2)
-        return "ccusage daily --json --offline -s " + s
+        return "mise exec -- ccusage daily --json --offline -s " + s
     }
 
     function _parse(text) {
