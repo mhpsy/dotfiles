@@ -64,8 +64,9 @@ Rectangle {
                 posMs:      SPlayerData.positionMs
                 ktv:        SPlayerData.isKtv
                 fontPx:     Theme.textSize
-                baseColor:  Theme.fgSurfaceVariant
-                litColor:   root.active ? Theme.fgPrimaryContainer : Theme.fgSurface
+                fontFamily: "LXGW WenKai Screen"
+                baseColor:  "#883333"
+                litColor:   "#ff5555"
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
