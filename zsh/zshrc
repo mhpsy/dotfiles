@@ -120,8 +120,12 @@ source $ZSH/oh-my-zsh.sh
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 eval "$(mise activate zsh)"
 
-export EDITOR='vim'
-export VISUAL='vim'
+# Use neovim: its system-clipboard provider (wl-copy) keeps the copied
+# text after the editor exits, so yanking in Claude Code's Ctrl+G editor
+# actually reaches the Wayland clipboard. Plain `vim` here only owns the
+# X11 selection, which is lost the moment vim closes.
+export EDITOR='nvim'
+export VISUAL='nvim'
 
 # alias "."="cd .."
 # alias ".."="cd ../.."
@@ -151,7 +155,17 @@ function y() {
 }
 
 export IDF_PATH=/home/mhpsy/esp/v5.5.2/esp-idf
-alias get_idf='. $IDF_PATH/export.sh'  
+alias get_idf='. $IDF_PATH/export.sh'
+
+# --- ESP serial helpers ---
+# 串口 by-id 目录:稳定别名,不随插拔顺序变
+alias usbid='cd /dev/serial/by-id'          # 直接敲 usbid 进入该目录
+hash -d usbid=/dev/serial/by-id             # 支持 cd ~usbid,提示符显示 ~usbid
+
+# 自动定位 ESP 板子的 USB 转串口(沁恒 CH34x / 1a86)
+espport() { local p=(/dev/serial/by-id/usb-1a86_USB_Single_Serial_*(N)); print -r -- "${p[1]}"; }
+alias espflash='idf.py -p "$(espport)" flash monitor'   # 编译+烧录+串口监视
+alias espmon='idf.py -p "$(espport)" monitor'           # 仅串口监视
 
 # tmux
 alias tmuxin='tmux attach -t'
@@ -252,3 +266,7 @@ alias vim="nvim"
 autoload -Uz bracketed-paste-magic
 zle -N bracketed-paste bracketed-paste-magic
 ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(bracketed-paste)
+
+# Vite+ bin (https://viteplus.dev)
+. "$HOME/.vite-plus/env"
+export PATH=$HOME/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin:$PATH
