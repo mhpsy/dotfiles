@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import ".."
 
-// Clock pill with seconds (HH:mm:ss).
+// Clock pill with seconds (HH:mm:ss), pinned to China time via CnTime.
 //
 // SystemClock.Seconds ticks at 1Hz — necessary for the seconds digit. The
 // label's implicit width stays stable (seconds are always 2 digits 00..59) so
@@ -22,7 +22,7 @@ Rectangle {
     Text {
         id: label
         anchors.centerIn: parent
-        text:        Qt.formatDateTime(clock.date, "HH:mm:ss")
+        text:        Qt.formatDateTime(CnTime.at(clock.date), "HH:mm:ss")
         color:       Theme.fgSurface
         // monospace so seconds tick without nudging the pill width.
         font.family: Theme.monoFont

@@ -24,11 +24,12 @@ Rectangle {
     // relying on Qt.locale("zh_CN") because the QML formatter doesn't always
     // produce the short "周X" form we want.
     readonly property var _wd: ["日", "一", "二", "三", "四", "五", "六"]
+    readonly property date cn: CnTime.at(clock.date)
 
     Text {
         id: label
         anchors.centerIn: parent
-        text:        Qt.formatDate(clock.date, "MM-dd") + "  周" + root._wd[clock.date.getDay()]
+        text:        Qt.formatDate(root.cn, "MM-dd") + "  周" + root._wd[root.cn.getDay()]
         color:       Theme.fgSurfaceVariant
         font.family: Theme.monoFont
         font.pixelSize: Theme.clockSize

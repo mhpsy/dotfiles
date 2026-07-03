@@ -19,6 +19,9 @@ Item {
         id: clock
         precision: SystemClock.Seconds
     }
+    // All displayed/derived time below uses China time. Exception: the UNIX
+    // row keeps clock.date — cn's epoch is shifted on purpose (see CnTime).
+    readonly property date cn: CnTime.at(clock.date)
 
     // Uptime — Process polls /proc/uptime via a tiny script. Minute cadence
     // is plenty (the popup card only ever displays days/hours/min granularity).
@@ -72,7 +75,7 @@ Item {
     }
     function isoWeek() {
         // ISO 8601 week number computation (week starts Monday)
-        const d = new Date(clock.date)
+        const d = new Date(card.cn)
         d.setHours(0, 0, 0, 0)
         // Thursday of this week determines the year-of-week
         d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7))
@@ -80,27 +83,27 @@ Item {
         return 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7)
     }
     function dayOfYear() {
-        const start = new Date(clock.date.getFullYear(), 0, 0)
-        const diff = clock.date - start
+        const start = new Date(card.cn.getFullYear(), 0, 0)
+        const diff = card.cn - start
         return Math.floor(diff / 86400000)
     }
 
     // ---- time-progress fractions (driven by `clock`, second precision) ----
     function _clamp(v) { return Math.max(0, Math.min(1, v)) }
     readonly property real daySecs:
-        clock.date.getHours() * 3600 + clock.date.getMinutes() * 60 + clock.date.getSeconds()
+        card.cn.getHours() * 3600 + card.cn.getMinutes() * 60 + card.cn.getSeconds()
     readonly property real dayFrac: _clamp(daySecs / 86400)
     readonly property real weekFrac: {
-        const dow = (clock.date.getDay() + 6) % 7   // Mon=0 … Sun=6
+        const dow = (card.cn.getDay() + 6) % 7   // Mon=0 … Sun=6
         return _clamp((dow * 86400 + daySecs) / (7 * 86400))
     }
     readonly property real monthFrac: {
-        const d = clock.date
+        const d = card.cn
         const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
         return _clamp(((d.getDate() - 1) * 86400 + daySecs) / (daysInMonth * 86400))
     }
     readonly property real yearFrac: {
-        const y = clock.date.getFullYear()
+        const y = card.cn.getFullYear()
         const leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0)
         return _clamp(((card.dayOfYear() - 1) * 86400 + daySecs) / ((leap ? 366 : 365) * 86400))
     }
@@ -120,14 +123,14 @@ Item {
             Layout.fillWidth: true
             spacing: -2
             Text {
-                text:        Qt.formatDateTime(clock.date, "HH:mm:ss")
+                text:        Qt.formatDateTime(card.cn, "HH:mm:ss")
                 color:       Theme.fgSurface
                 font.family: Theme.monoFont
                 font.pixelSize: 36
                 font.bold:   true
             }
             Text {
-                text:        Qt.formatDate(clock.date, "yyyy年 M月 d日 dddd")
+                text:        Qt.formatDate(card.cn, "yyyy年 M月 d日 dddd")
                 color:       Theme.fgSurfaceVariant
                 font.family: Theme.uiFont
                 font.pixelSize: 12

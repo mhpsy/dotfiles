@@ -38,7 +38,7 @@ Item {
         return year + " · " + (month + 1) + " 月"
     }
 
-    readonly property var today: clock.date
+    readonly property var today: CnTime.at(clock.date)
     readonly property int todayY: today.getFullYear()
     readonly property int todayM: today.getMonth()
     readonly property int todayD: today.getDate()
