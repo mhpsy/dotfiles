@@ -76,7 +76,7 @@ Item {
     readonly property var actions: [
         { actId: "lock",     glyph: "\uf023", label: "锁屏", cmd: "hyprlock",              danger: false },
         { actId: "suspend",  glyph: "\uf186", label: "挂起", cmd: "systemctl suspend",     danger: false },
-        { actId: "logout",   glyph: "\uf2f5", label: "注销", cmd: "hyprctl dispatch exit", danger: true  },
+        { actId: "logout",   glyph: "\uf2f5", label: "注销", cmd: "hyprctl dispatch 'hl.dsp.exit()'", danger: true  },
         { actId: "reboot",   glyph: "\uf021", label: "重启", cmd: "systemctl reboot",      danger: true  },
         { actId: "poweroff", glyph: "\uf011", label: "关机", cmd: "systemctl poweroff",    danger: true  }
     ]

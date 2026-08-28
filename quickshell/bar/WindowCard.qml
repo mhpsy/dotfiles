@@ -139,7 +139,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape:  Qt.PointingHandCursor
-                    onClicked:    Hyprland.dispatch("focuswindow address:" + row.modelData.address)
+                    onClicked:    Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + row.modelData.address + "\" })")
                 }
             }
         }

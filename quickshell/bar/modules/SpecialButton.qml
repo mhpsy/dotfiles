@@ -68,7 +68,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape:  Qt.PointingHandCursor
         onClicked: {
-            Hyprland.dispatch("togglespecialworkspace " + root.name)
+            Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + root.name + "\")")
             SpecialWatcher.refresh()
         }
         onEntered: {

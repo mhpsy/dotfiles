@@ -127,7 +127,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape:  Qt.PointingHandCursor
-                    onClicked: Hyprland.dispatch("workspace " + modelData.id)
+                    onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + modelData.id + " })")
                     onEntered: {
                         PopupState.workspaceAnchorX = pill.mapToItem(null, pill.width / 2, 0).x
                         PopupState.openWorkspace(modelData.id.toString())

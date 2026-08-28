@@ -117,9 +117,18 @@ hl.bind(mainMod .. " + ALT + Z",  hl.dsp.window.move({ workspace = "previous_per
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/waybar/launch.sh"))
 
 -- Display zoom (Ctrl + Super + scroll to zoom, Ctrl + Super + middle click to reset)
-hl.bind(mainMod .. " + CTRL + mouse_down", hl.dsp.exec_cmd("hyprctl keyword cursor:zoom_factor $(hyprctl getoption cursor:zoom_factor | awk '/float:/ {print $2 + 0.1}')"))
-hl.bind(mainMod .. " + CTRL + mouse_up",   hl.dsp.exec_cmd("hyprctl keyword cursor:zoom_factor $(hyprctl getoption cursor:zoom_factor | awk '/float:/ {v=$2-0.1; print (v<1?1:v)}')"))
-hl.bind(mainMod .. " + CTRL + mouse:274",  hl.dsp.exec_cmd("hyprctl keyword cursor:zoom_factor 1"))
+-- Lua 配置下 hyprctl keyword 已废弃,直接用 hl.get_config/hl.config,免去 shell 往返
+local function zoom_by(delta)
+    return function()
+        local cur = tonumber(hl.get_config("cursor.zoom_factor")) or 1
+        local v = cur + delta
+        if v < 1 then v = 1 end
+        hl.config({ cursor = { zoom_factor = v } })
+    end
+end
+hl.bind(mainMod .. " + CTRL + mouse_down", zoom_by(0.1))
+hl.bind(mainMod .. " + CTRL + mouse_up",   zoom_by(-0.1))
+hl.bind(mainMod .. " + CTRL + mouse:274",  function() hl.config({ cursor = { zoom_factor = 1 } }) end)
 
 -- Workspaces (script closes open special workspaces first)
 for i = 1, 10 do
