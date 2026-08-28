@@ -3,3 +3,23 @@ patch:
     name: ascii_punct
     reset: 1
     states: ["中文标点", "英文标点"]
+
+  # 万象语法模型 (octagram)
+  # 模型由包 rime-wanxiang-gram-zh-hans 提供，
+  # 安装在 /usr/share/rime-data/wanxiang-lts-zh-hans.gram
+  #
+  # 参数取自万象上游给「非万象词库」的推荐值。本机 40 例整句实测中，
+  # 这组是唯一不劣于无 grammar 基线的配置（60% vs 60%）；
+  # 省略 penalty 走 octagram 默认反而是 55%，纯默认 52.5%。
+  grammar:
+    language: wanxiang-lts-zh-hans
+    collocation_max_length: 6
+    collocation_min_length: 3
+    collocation_penalty: -14
+    non_collocation_penalty: -6
+    weak_collocation_penalty: -100
+    rear_penalty: -20
+  # 上游建议：搭配非万象词库时关闭，避免与雾凇自身权重打架
+  translator/contextual_suggestions: false
+  translator/max_homophones: 8
+  translator/max_homographs: 7
