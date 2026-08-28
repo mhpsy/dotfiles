@@ -154,8 +154,12 @@ function y() {
 	rm -f -- "$tmp"
 }
 
-export IDF_PATH=/home/mhpsy/esp/v5.5.2/esp-idf
+# --- ESP-IDF 版本切换 ---
+# 默认 6.0.2(上游 xiaozhi v2.4.0 起的基线);5.5.2 保留用于回滚对照编译
+export IDF_PATH=/home/mhpsy/esp/v6.0.2/esp-idf
 alias get_idf='. $IDF_PATH/export.sh'
+get_idf6() { export IDF_PATH=/home/mhpsy/esp/v6.0.2/esp-idf; . $IDF_PATH/export.sh; }
+get_idf5() { export IDF_PATH=/home/mhpsy/esp/v5.5.2/esp-idf; . $IDF_PATH/export.sh; }
 
 # --- ESP serial helpers ---
 # 串口 by-id 目录:稳定别名,不随插拔顺序变
@@ -243,13 +247,37 @@ claude-ds() {
     fi
     # shellcheck disable=SC1090
     set -a; source "$env_file"; set +a
+    export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
     export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
-    export ANTHROPIC_MODEL=deepseek-v4-pro
-    export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro
-    export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro
+    export ANTHROPIC_MODEL=deepseek-v4-flash
+    export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-flash
+    export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-flash
     export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4-flash
     export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-v4-flash
-    export CLAUDE_CODE_EFFORT_LEVEL=max
+    claude --dangerously-skip-permissions
+}
+
+claude-x() {
+    local env_file="$HOME/.config/secrets/claude-x.env"
+    if [[ ! -r "$env_file" ]]; then
+        print -u2 "claude-x: missing $env_file (must define ANTHROPIC_AUTH_TOKEN)"
+        return 1
+    fi
+    # shellcheck disable=SC1090
+    set -a; source "$env_file"; set +a
+    export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1000000
+    # 抬高超时：长推理(xhigh)思考期无字节输出，默认 5 分钟空闲看门狗会掐断请求
+    export API_TIMEOUT_MS=1800000
+    export API_FORCE_IDLE_TIMEOUT=0
+    export CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000
+    export CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS=1800000
+    export ANTHROPIC_BASE_URL="http://localhost:8080"
+    export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+    export ANTHROPIC_MODEL=gpt-5.6-sol
+    export ANTHROPIC_DEFAULT_OPUS_MODEL=gpt-5.6-sol
+    export ANTHROPIC_DEFAULT_SONNET_MODEL=gpt-5.6-sol
+    export ANTHROPIC_DEFAULT_HAIKU_MODEL=gpt-5.6-sol
+    export CLAUDE_CODE_SUBAGENT_MODEL=gpt-5.6-sol
     claude --dangerously-skip-permissions
 }
 
@@ -270,3 +298,6 @@ ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(bracketed-paste)
 # Vite+ bin (https://viteplus.dev)
 . "$HOME/.vite-plus/env"
 export PATH=$HOME/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin:$PATH
+
+alias espchipid='esptool.py -p /dev/ttyACM0 --before no_reset --after no_reset chip_id'
+alias codex-full='codex --dangerously-bypass-approvals-and-sandbox --search'
