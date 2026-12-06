@@ -7,12 +7,12 @@ import ".."
 // but isPresent stays false; we hide the whole pill in that case so it doesn't
 // leave a placeholder gap in the bar.
 //
-// UPower.percentage is 0..100 (not 0..1). State enum is UPowerDeviceState.
+// UPowerDevice.percentage is 0..1 (not 0..100), so scale it. State enum is UPowerDeviceState.
 Rectangle {
     id: root
     readonly property var  dev:      UPower.displayDevice
     readonly property bool present:  dev && dev.isPresent
-    readonly property int  percent:  present ? Math.round(dev.percentage) : 0
+    readonly property int  percent:  present ? Math.round(dev.percentage * 100) : 0
     readonly property bool charging: present
                                      && (dev.state === UPowerDeviceState.Charging
                                          || dev.state === UPowerDeviceState.FullyCharged)
@@ -26,12 +26,12 @@ Rectangle {
 
     readonly property string icon:
         !present    ? ""
-      : charging    ? ""   // bolt
-      : percent < 20 ? ""  // battery-empty
-      : percent < 40 ? ""  // battery-quarter
-      : percent < 60 ? ""  // battery-half
-      : percent < 80 ? ""  // battery-three-quarters
-                     : ""  // battery-full
+      : charging    ? "\uf0e7"   // bolt
+      : percent < 20 ? "\uf244"  // battery-empty
+      : percent < 40 ? "\uf243"  // battery-quarter
+      : percent < 60 ? "\uf242"  // battery-half
+      : percent < 80 ? "\uf241"  // battery-three-quarters
+                     : "\uf240"  // battery-full
 
     Row {
         id: row
